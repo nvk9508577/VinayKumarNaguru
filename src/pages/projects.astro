@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Lab from '../components/Lab.astro';
+import CaseList from '../components/CaseList.astro';
+import { site } from '../data/site';
+const spec = [
+  ['Machine', 'Dell Vostro 3558 laptop'],
+  ['Processor', 'Intel Core i3-4005U, 2 cores'],
+  ['Memory', '16 GB'],
+  ['Storage', '256 GB SSD for the system, 500 GB hard disk for data'],
+  ['System', 'Fedora Server, no desktop'],
+  ['Apps', 'Immich for photos and Nextcloud for files, in Docker Compose'],
+  ['Outside access', 'Cloudflare Tunnel for family, Tailscale for administration'],
+  ['Watching it', 'Netdata, Cockpit and SMART disk checks'],
+];
+---
+<Base title={`Home lab, ${site.name}`} description="A family photo and file cloud running on an old laptop, and the faults I have fixed along the way.">
+  <div class="pagehead"><div class="wrap"><h1>A family cloud on an old laptop</h1><p>It stores my family’s photos and files. It is also where I practise, because real people notice when it goes down.</p></div></div>
+  <div class="field"><div class="wrap narrow"><Lab /></div></div>
+  <section class="band"><div class="wrap">
+    <h2>What it runs on</h2>
+    <dl>{spec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </div></section>
+  <section class="band dark"><div class="wrap">
+    <h2>Two rules I keep</h2>
+    <div class="rules">
+      <div><h3>No open ports at home</h3><p>Nothing is forwarded on the router. Both access routes start from inside and connect outwards.</p></div>
+      <div><h3>Practice never touches family data</h3><p>I have built and wiped Kubernetes, Terraform, Ansible and monitoring labs on this machine. They stay separate from the live photos and files.</p></div>
+    </div>
+  </div></section>
+  <section class="band"><div class="wrap"><h2>Problems I have worked through</h2><CaseList /></div></section>
+</Base>
+<style>
+  .field { background: var(--tape); padding-bottom: 64px; } .narrow { max-width: 820px; }
+  dl { margin: 0; border-top: 2px solid var(--ink); }
+  dl div { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 2px 32px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+  dt { font-weight: 600; } dd { margin: 0; }
+  .dark { background: var(--band); color: #fff; } .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px 56px; }
+  .rules p { margin-top: 8px; color: #cfd0d4; }
+  @media (max-width: 600px) { dl div { grid-template-columns: minmax(0, 1fr); } }
+</style>

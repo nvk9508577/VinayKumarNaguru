@@ -1,0 +1,103 @@
+---
+import '@fontsource/barlow/latin-400.css';
+import '@fontsource/barlow/latin-600.css';
+import '@fontsource/barlow-semi-condensed/latin-600.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props { title: string; description: string; home?: boolean }
+const { title, description, home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/^\/index(\.html)?$/, '/'), Astro.site);
+const links = [
+  ['/projects.html', 'Home lab'],
+  ['/services.html', 'Services'],
+  ['/index.html#experience', 'Experience'],
+  ['#contact', 'Contact'],
+];
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: site.role,
+  url: Astro.site?.href, sameAs: [site.linkedin],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffd60a" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/share.png', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Runs before the page draws, so night mode never flashes yellow first.
+      (() => {
+        let saved; try { saved = localStorage.getItem('theme'); } catch {}
+        const root = document.documentElement;
+        root.dataset.theme = saved || root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
+    {home && <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="name" href="/index.html">{site.name}</a>
+        <nav aria-label="Main">{links.map(([href, label]) => <a href={href}>{label}</a>)}<button type="button" id="theme">Night</button></nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer id="contact">
+      <div class="wrap foot">
+        <h2>Have a system that needs looking after?</h2>
+        <ul>
+          {site.email && <li><span>Email</span><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+          <li><span>Phone</span><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>
+          {site.whatsapp && <li><span>WhatsApp</span><a href={`https://wa.me/${site.whatsapp}`}>Send me a message</a></li>}
+          <li><span>LinkedIn</span><a href={site.linkedin}>Vinay Kumar Naguru</a></li>
+          <li><span>Based in</span>{site.city}</li>
+        </ul>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme')!;
+      const name = () => { toggle.textContent = root.dataset.theme === 'dark' ? 'Day' : 'Night'; toggle.setAttribute('aria-label', `Switch to ${toggle.textContent!.toLowerCase()} colours`); };
+      name();
+      new MutationObserver(name).observe(root, { attributeFilter: ['data-theme'] });
+      toggle.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  header { background: var(--tape); }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; padding-block: 14px; }
+  .name { font: 600 20px/1.2 var(--head); text-decoration: none; padding-block: 10px; }
+  nav { display: flex; gap: clamp(14px, 3vw, 30px); }
+  nav a { padding-block: 10px; text-decoration: none; white-space: nowrap; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+  nav button { min-height: 44px; padding: 0 12px; margin-left: 2px; border: 2px solid var(--ink); border-radius: 4px; background: transparent; }
+  nav button:hover { background: var(--paper); }
+  @media (max-width: 420px) { nav { gap: 11px; font-size: 15px; } nav button { padding: 0 8px; } }
+  footer { background: var(--band); color: #fff; padding-block: clamp(56px, 8vw, 96px); }
+  footer :focus-visible { outline-color: var(--accent); }
+  .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+  .foot h2 { max-width: 12ch; font-size: clamp(34px, 5vw, 56px); }
+  .foot ul { list-style: none; margin: 0; padding: 0; }
+  .foot li { display: grid; grid-template-columns: 90px minmax(0, 1fr); padding-block: 14px; border-bottom: 1px solid #45474c; overflow-wrap: anywhere; }
+  .foot span { color: #b6b8bd; }
+  @media (max-width: 720px) { .foot { grid-template-columns: minmax(0, 1fr); } }
+</style>
