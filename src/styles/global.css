@@ -1,17 +1,19 @@
-/* Label-tape yellow, rack black, white, and two status colours used only for status. */
+/* --hue is picked at random on each refresh, from the list in src/layouts/Base.astro.
+   Without JavaScript the site stays yellow. Red and green are used only for status. */
 :root {
   color-scheme: light;
-  --tape: #ffd60a; --accent: #ffd60a; --tape-deep: #f0c400; --ink: #17181a; --soft: #55585e;
+  --hue: #ffd60a;
+  --tape: var(--hue); --accent: var(--hue); --tape-deep: color-mix(in srgb, var(--hue) 82%, black); --ink: #17181a; --soft: #55585e;
   --line: #d9dadd; --fault: #cf2217; --ok: #0b7a43; --paper: #fff; --code: #f1f1f2;
   --band: #17181a; --btn: #17181a; --btn-ink: #fff; --edge: #17181a; --wire: #17181a;
   --body: 'Barlow', system-ui, sans-serif; --head: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
 }
-/* Night: your black and orange. */
+/* Night: black, with the same random colour on buttons and cables. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --tape: #1d1f23; --accent: #ff7a3d; --tape-deep: #ff7a3d; --ink: #f3f3f1; --soft: #b0b3ba;
+  --tape: #1d1f23; --accent: var(--hue); --tape-deep: var(--hue); --ink: #f3f3f1; --soft: #b0b3ba;
   --line: #383b41; --paper: #121315; --code: #2a2d32;
-  --band: #0a0b0c; --btn: #ff7a3d; --btn-ink: #17181a; --edge: #8d9199; --wire: #ff7a3d;
+  --band: #0a0b0c; --btn: var(--hue); --btn-ink: #17181a; --edge: #8d9199; --wire: var(--hue);
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 24px; }
