@@ -4,7 +4,7 @@ export const site = {
   role: 'IT Infrastructure Consultant Lead',
   city: 'Hyderabad, India',
   // TODO: type your public contact address between the quotes. The Email line appears once it is filled in.
-  email: '',
+  email: 'naguruvinaykumar17@gmail.com',
   phone: '+91 96188 52899',
   // Leave empty to hide the WhatsApp buttons. Country code first, digits only.
   whatsapp: '919618852899',
