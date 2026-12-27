@@ -42,6 +42,19 @@ const person = {
       (() => {
         let saved; try { saved = localStorage.getItem('theme'); } catch {}
         const root = document.documentElement;
+        // Add or remove colours here. Keep them light, because the text on them is dark.
+        const hues = ['#ffd60a', '#7cc8ff', '#6fdcc0', '#c4b2ff', '#ff9f5a', '#ffabd0'];
+        let hue, last;
+        try { hue = sessionStorage.getItem('hue'); last = localStorage.getItem('hue'); } catch {}
+        const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+        // A refresh or a new visit gets a new colour. Moving between pages keeps it.
+        if (reloaded || !hues.includes(hue)) {
+          const others = hues.filter((h) => h !== last);
+          hue = others[Math.floor(Math.random() * others.length)];
+          try { sessionStorage.setItem('hue', hue); localStorage.setItem('hue', hue); } catch {}
+        }
+        root.style.setProperty('--hue', hue);
+        document.querySelector('meta[name="theme-color"]').content = hue;
         root.dataset.theme = saved || root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       })();
     </script>
