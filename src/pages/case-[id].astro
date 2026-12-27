@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+export async function getStaticPaths() {
+  const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+  return cases.map((c, i) => ({ params: { id: c.id }, props: { c, next: cases[(i + 1) % cases.length] } }));
+}
+const { c, next } = Astro.props;
+const { Content } = await render(c);
+---
+<Base title={`${c.data.title}, ${site.name}`} description={c.data.summary}>
+  <div class="pagehead"><div class="wrap"><h1>{c.data.title}</h1><p>{c.data.summary}</p></div></div>
+  <article class="wrap prose"><Content />
+    <p class="next">Next: <a href={`/case-${next.id}.html`}>{next.data.title}</a></p>
+  </article>
+</Base>
+<style is:global>
+  .prose { padding-block: 24px 88px; font-size: 19px; }
+  .prose h2 { font-size: 30px; margin: 44px 0 12px; }
+  .prose p, .prose ul { max-width: 64ch; margin: 0 0 16px; }
+  .prose .next { margin-top: 56px; padding-top: 20px; border-top: 2px solid var(--ink); font-weight: 600; }
+</style>

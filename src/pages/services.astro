@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { services, site } from '../data/site';
+const steps = [
+  ['Understand', 'What is happening, who is affected, and what changed recently.'],
+  ['Diagnose', 'Logs, configuration and health checks, one layer at a time.'],
+  ['Fix', 'An approved change, no bigger than it needs to be, with a way back.'],
+  ['Hand over', 'Service confirmed, changes written down, and steps to stop a repeat.'],
+];
+---
+<Base title={`Infrastructure services, ${site.name}`} description="Windows, Linux, cloud, identity, network, security and automation support, with clear scope and written handover.">
+  <div class="pagehead"><div class="wrap"><h1>Infrastructure support with a clear scope</h1><p>We agree what is included first. Then I work within your access rules and change process.</p></div></div>
+  <section class="band"><div class="wrap">
+    <h2>What each service covers</h2>
+    <div class="list">{services.map((s) => <article><div><h3>{s.name}</h3><p>{s.short}</p></div><ul>{s.items.map((i) => <li>{i}</li>)}</ul></article>)}</div>
+  </div></section>
+  <section class="band tape"><div class="wrap">
+    <h2>How the work runs</h2>
+    <ol>{steps.map(([t, d]) => <li><h3>{t}</h3><p>{d}</p></li>)}</ol>
+  </div></section>
+</Base>
+<style>
+  article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 48px; padding-block: 28px; border-top: 1px solid var(--line); }
+  h3 { font-size: 25px; } article p { margin-top: 8px; color: var(--soft); }
+  ul { margin: 0; padding-left: 20px; }
+  .tape { background: var(--tape); }
+  ol { margin: 0; padding-left: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 28px 32px; counter-reset: s; }
+  ol li { border-top: 3px solid var(--ink); padding-top: 14px; counter-increment: s; }
+  ol h3::before { content: counter(s) '. '; } ol p { margin-top: 6px; }
+  @media (max-width: 720px) { article { grid-template-columns: minmax(0, 1fr); } }
+</style>
