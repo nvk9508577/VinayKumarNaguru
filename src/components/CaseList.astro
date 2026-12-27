@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+---
+<ul>
+  {cases.map((c) => (
+    <li><a href={`/case-${c.id}.html`}><h3>{c.data.title}</h3><p>{c.data.summary}</p></a></li>
+  ))}
+</ul>
+<style>
+  ul { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 8px 40px; padding: 26px 0; text-decoration: none; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 26px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+  a:hover h3 { text-decoration-color: var(--tape-deep); text-decoration-thickness: 5px; }
+  @media (max-width: 720px) { a { grid-template-columns: minmax(0, 1fr); } }
+</style>

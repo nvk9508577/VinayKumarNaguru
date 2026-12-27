@@ -1,0 +1,195 @@
+---
+import { getCollection } from 'astro:content';
+const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+
+// Everything is drawn from x, y, z positions, so moving a box means changing its numbers here.
+const OX = 262, OY = 166, W = 740, H = 500;
+const at = (x: number, y: number, z = 0) => [OX + (x - y) * 0.866, OY + (x + y) * 0.5 - z];
+const pts = (...p: number[][]) => p.map(([x, y, z]) => at(x, y, z).map((n) => n.toFixed(1)).join(',')).join(' ');
+const box = (x: number, y: number, z: number, w: number, d: number, h: number) => ({
+  left: pts([x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]),
+  right: pts([x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]),
+  top: pts([x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]),
+});
+const pct = (x: number, y: number, z: number, dx = 0, dy = 0) => {
+  const [a, b] = at(x, y, z);
+  return `left:${(((a + dx) / W) * 100).toFixed(2)}%;top:${(((b + dy) / H) * 100).toFixed(2)}%`;
+};
+
+const nodes = [
+  { id: 'lid', kind: 'dark', ...box(0, -10, 0, 220, 10, 150) },
+  { id: 'base', kind: 'dark', ...box(0, 0, 0, 220, 180, 14) },
+  { id: 'immich', kind: 'white', ...box(22, 22, 14, 62, 54, 44) },
+  { id: 'nextcloud', kind: 'white', ...box(122, 22, 14, 62, 54, 44) },
+  { id: 'postgres', kind: 'white', ...box(22, 106, 14, 62, 54, 26) },
+  { id: 'redis', kind: 'white', ...box(122, 106, 14, 62, 54, 26) },
+  { id: 'cloudflare', kind: 'white', ...box(318, 40, 0, 56, 100, 62) },
+  { id: 'phone', kind: 'dark', ...box(486, 62, 0, 9, 56, 104) },
+  { id: 'hdd', kind: 'white', ...box(14, 250, 0, 84, 66, 28) },
+  { id: 'ssd', kind: 'white', ...box(134, 250, 0, 62, 50, 14) },
+];
+const cables = [
+  { id: 'net1', d: pts([486, 90, 0], [374, 90, 0]) },
+  { id: 'net2', d: pts([318, 90, 0], [220, 90, 0]) },
+  { id: 'disk1', d: pts([56, 180, 0], [56, 250, 0]) },
+  { id: 'disk2', d: pts([165, 180, 0], [165, 250, 0]) },
+];
+const labels = [
+  { id: 'immich', text: 'Immich', s: pct(53, 49, 58, 0, -4) },
+  { id: 'nextcloud', text: 'Nextcloud', s: pct(153, 49, 58, 4, -4) },
+  { id: 'postgres', text: 'PostgreSQL', s: pct(53, 133, 40, -4, -2) },
+  { id: 'redis', text: 'Redis', s: pct(153, 133, 40, 0, -2) },
+  { id: 'cloudflare', text: 'Cloudflare', s: pct(346, 90, 62, 0, -4) },
+  { id: 'phone', text: 'Family phones', s: pct(490, 90, 0, -14, 34) },
+  { id: 'hdd', text: 'Hard disk', s: pct(56, 283, 28, 0, 0) },
+  { id: 'ssd', text: 'SSD', s: pct(165, 275, 14, 0, 0) },
+];
+// The route a photo takes, drawn by the "Send a photo" button.
+const route = [
+  { node: 'phone', p: at(490, 90, 128), text: 'A photo is taken, and the Immich app picks it up.' },
+  { node: 'cloudflare', p: at(346, 90, 96), text: 'Cloudflare receives it and passes it down a private tunnel. My router has no open ports.' },
+  { node: 'immich', p: at(53, 49, 92), text: 'Immich checks who sent it and accepts the upload.' },
+  { node: 'postgres', p: at(53, 133, 74), text: 'PostgreSQL records the date, the owner and the album.' },
+  { node: 'hdd', p: at(56, 283, 62), text: 'The original file is saved on the hard disk, at home.' },
+];
+const screen = pts([12, 0, 26], [208, 0, 26], [208, 0, 140], [12, 0, 140]);
+const pulse = pts([24, 0, 84], [74, 0, 84], [88, 0, 116], [106, 0, 50], [122, 0, 98], [132, 0, 84], [196, 0, 84]);
+const flat = pts([24, 0, 84], [196, 0, 84]);
+---
+<div class="lab" id="lab">
+  <div class="drawing">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="My home lab: family phones connect through Cloudflare to a laptop server running Immich, Nextcloud, PostgreSQL and Redis, with an SSD and a hard disk.">
+      {cables.map((c) => (<g class="cable" data-cable={c.id}><polyline class="wire" points={c.d} /><polyline class="flow" points={c.d} /></g>))}
+      {nodes.map((n) => (
+        <g class:list={['node', n.kind]} data-node={n.id}>
+          <polygon class="l" points={n.left} /><polygon class="r" points={n.right} /><polygon class="t" points={n.top} />
+          {n.id === 'lid' && (<><polygon class="screen" points={screen} /><polyline class="pulse" points={pulse} /><polyline class="flatline" points={flat} /></>)}
+        </g>
+      ))}
+      <g class="photo" id="photo"><rect x="-19" y="-15" width="38" height="30" rx="2" /><path d="M-15 11 L-5 -2 L2 6 L7 1 L15 11 Z" /><circle cx="8" cy="-6" r="3.5" /></g>
+    </svg>
+    {labels.map((l) => <span class="tag" data-node={l.id} style={l.s} aria-hidden="true">{l.text}</span>)}
+  </div>
+  <div class="controls">
+    <div class="row send"><button type="button" class="btn" data-send>Send a photo</button></div>
+    <div class="row" role="group" aria-label="Break my home lab">
+      {cases.map((c) => <button type="button" data-case={c.id} aria-pressed="false">{c.data.button}</button>)}
+    </div>
+    <div class="log" aria-live="polite">
+      <div data-panel="idle"><p><strong>All services running.</strong> The three faults really happened. Pick one to see how I handled it.</p></div>
+      <div data-panel="photo" hidden>
+        <ol>{route.map((r) => <li data-step data-at={r.p.map((n) => n.toFixed(1)).join(',')} data-to={r.node} hidden>{r.text}</li>)}</ol>
+      </div>
+      {cases.map(({ id, data }) => (
+        <div data-panel={id} data-fault={data.fault} data-settled={data.settled} hidden>
+          <strong class="err">{data.message}</strong>
+          <p>{data.cause}</p>
+          <button type="button" class="btn" data-fix>{data.fixButton}</button>
+          <div data-after hidden>
+            <p class="fixed">{data.fix}</p>
+            <div class="row"><a class="btn" href={`/case-${id}.html`}>Read the full story</a><button type="button" class="btn plain" data-reset>Start again</button></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  const lab = document.getElementById('lab')!;
+  const all = (s: string) => [...lab.querySelectorAll<HTMLElement>(s)];
+  const mark = (state: string, node?: string) => {
+    lab.dataset.state = state;
+    all('[data-node]').forEach((n) => {
+      n.classList.toggle('bad', state === 'fault' && n.dataset.node === node);
+      n.classList.toggle('good', state === 'fixed' && n.dataset.node === node);
+    });
+  };
+  let run = 0; // Goes up each time a button is pressed, which stops an older photo trip.
+  const photo = document.getElementById('photo')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const send = async () => {
+    show('photo');
+    const mine = run;
+    const steps = all('[data-step]');
+    steps.forEach((s) => { s.hidden = true; });
+    const spot = (s: HTMLElement) => `translate(${s.dataset.at!.split(',').map((n) => `${n}px`).join(',')})`;
+    if (!calm.matches) photo.classList.add('on');
+    for (const [i, s] of steps.entries()) {
+      if (!calm.matches) {
+        await photo.animate([{ transform: spot(steps[Math.max(0, i - 1)]) }, { transform: spot(s) }], { duration: i ? 900 : 1, easing: 'ease-in-out', fill: 'forwards' }).finished;
+        if (mine !== run) return;
+      }
+      all('[data-node]').forEach((n) => n.classList.toggle('now', n.dataset.node === s.dataset.to));
+      s.hidden = false;
+      if (!calm.matches) await wait(1300);
+      if (mine !== run) return;
+    }
+    photo.classList.remove('on');
+    all('[data-node]').forEach((n) => n.classList.remove('now'));
+    mark('fixed', 'hdd');
+  };
+  const show = (id: string) => {
+    run += 1;
+    photo.classList.remove('on');
+    all('.now').forEach((n) => n.classList.remove('now'));
+    all('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== id; });
+    all('[data-after]').forEach((p) => { p.hidden = true; });
+    all('[data-fix]').forEach((b) => { b.hidden = false; });
+    all('[data-case]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.case === id)));
+    const panel = lab.querySelector<HTMLElement>(`[data-panel="${id}"]`);
+    mark(id === 'idle' || id === 'photo' ? 'idle' : 'fault', panel?.dataset.fault);
+  };
+  lab.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-send')) send();
+    if (b.dataset.case) show(b.dataset.case);
+    if (b.hasAttribute('data-reset')) { show('idle'); all('[data-case]')[0].focus(); }
+    if (b.hasAttribute('data-fix')) {
+      const panel = b.closest<HTMLElement>('[data-panel]')!;
+      b.hidden = true;
+      const after = panel.querySelector<HTMLElement>('[data-after]')!;
+      after.hidden = false;
+      mark('fixed', panel.dataset.settled);
+      after.querySelector('a')?.focus({ preventScroll: true });
+    }
+  });
+</script>
+
+<style>
+  .drawing { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  polygon { stroke: var(--edge); stroke-width: 1.500; stroke-linejoin: round; transition: fill .25s; }
+  .white .t { fill: #fff; } .white .l { fill: #ececee; } .white .r { fill: #c9cbd0; }
+  .dark .t { fill: #3a3c41; } .dark .l { fill: #26282c; } .dark .r { fill: #17181a; }
+  .node .screen { fill: #0d2b1c; stroke: none; }
+  .pulse, .flatline { fill: none; stroke: #4be08c; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .flatline { stroke: #ff6a5e; visibility: hidden; }
+  .wire { fill: none; stroke: var(--wire); stroke-width: 9; }
+  .flow { fill: none; stroke: #fff; stroke-width: 4; stroke-dasharray: 9 15; animation: flow 1s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -24; } }
+  .bad .t { fill: #ff5a4d; } .bad .l { fill: #e2392c; } .bad .r { fill: #a81a10; }
+  .now .t { fill: #ffb08a; } .now .l { fill: #ff7a3d; } .now .r { fill: #c9531b; }
+  .photo { visibility: hidden; } .photo.on { visibility: visible; }
+  .photo rect { fill: #fff; stroke: #17181a; stroke-width: 2; } .photo path { fill: #0b7a43; } .photo circle { fill: #ff7a3d; }
+  .send { margin-bottom: 12px; }
+  ol { margin: 6px 0 0; padding-left: 22px; } li { margin-bottom: 5px; }
+  .good .t { fill: #45c983; } .good .l { fill: #24a862; } .good .r { fill: #0b7a43; }
+  [data-state='fault'] .pulse { visibility: hidden; } [data-state='fault'] .flatline { visibility: visible; }
+  [data-state='fault'] .node .screen { fill: #3a0f0c; }
+  [data-state='fault'] .flow { animation-play-state: paused; opacity: .35; }
+  .tag { position: absolute; transform: translate(-50%, -50%); padding: 2px 8px; background: #fff; color: #17181a; border: 1.500px solid #17181a; border-radius: 3px; font: 600 15px/1.3 var(--head); white-space: nowrap; }
+  .tag.now { background: #17181a; color: #fff; }
+  .tag.bad { background: var(--fault); color: #fff; } .tag.good { background: var(--ok); color: #fff; }
+  .controls { margin-top: 20px; }
+  [data-case] { min-height: 48px; padding: 8px 18px; border: 2px solid var(--ink); border-radius: 4px; background: transparent; font-weight: 600; }
+  [data-case]:hover { background: var(--paper); }
+  [data-case][aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .log { margin-top: 16px; min-height: 172px; }
+  .log p { margin: 6px 0 14px; }
+  .err { font-size: 20px; }
+  .log [hidden] { display: none; }
+  @media (max-width: 600px) { .tag { font-size: 13px; padding: 1px 5px; } .log { min-height: 250px; } [data-case], .send .btn { flex: 1 1 100%; justify-content: center; } }
+</style>
