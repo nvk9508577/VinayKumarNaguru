@@ -1,26 +1,24 @@
 // Edit your details here. The pages update by themselves.
 export const site = {
   name: 'Vinay Kumar Naguru',
-  role: 'IT Infrastructure Consultant Lead',
+  role: 'IT Infrastructure Consultant',
   city: 'Hyderabad, India',
-  // TODO: type your public contact address between the quotes. The Email line appears once it is filled in.
   email: 'naguruvinaykumar17@gmail.com',
   phone: '+91 96188 52899',
-  // Leave empty to hide the WhatsApp buttons. Country code first, digits only.
+  // Country code first, digits only.
   whatsapp: '919618852899',
   linkedin: 'https://www.linkedin.com/in/vinay-kumar-naguru-04b934140',
 };
 
 export const jobs = [
   {
-    title: 'IT Infrastructure Consultant Lead', company: 'PCB Apps', from: 'Oct 2026', to: 'Present',
+    title: 'IT Infrastructure Consultant', company: 'PCB Apps', from: 'Oct 2026', to: 'Present',
     text: 'Infrastructure operations and technical coordination across Windows, Linux, cloud platforms and security controls.',
   },
   {
-    // CHECK: your old page listed these as three overlapping jobs. Coforge bought Encora in 2026,
-    // so they are shown here as one continuous job. Correct this if it is wrong.
-    title: 'Technical Lead', company: 'Excellarate, then Encora, now part of Coforge', from: 'May 2019', to: '2026',
-    text: 'Joined as Lead / Senior System Administrator, became Lead System Administrator in January 2023, then Technical Lead. Ran incident, patching and change work for an enterprise client and coordinated the team delivering it.',
+    // Verify the consolidated company timeline and role progression before publishing further detail.
+    title: 'Technical Lead', company: 'Coforge (formerly Excellarate / Encora)', from: 'May 2019', to: '2026',
+    text: 'Progressed from Lead / Senior System Administrator to Technical Lead. Supported enterprise infrastructure operations, incident response, patching and change activities, while coordinating delivery.',
   },
   {
     title: 'Senior System Administrator', company: 'Apps Associates, through nFolks Technologies', from: 'Aug 2018', to: 'Apr 2019',
@@ -37,12 +35,12 @@ export const earlierJobs = [
 ];
 
 export const skills = [
-  { group: 'My foundation', items: ['Windows Server', 'Linux', 'Active Directory', 'DNS and DHCP', 'Microsoft 365', 'Patching', 'Incident and change management'] },
-  { group: 'Cloud platforms', items: ['AWS', 'Microsoft Azure', 'Oracle Cloud', 'Google Cloud'] },
+  { group: 'Infrastructure foundation', items: ['Windows Server', 'Linux', 'Active Directory', 'DNS and DHCP', 'Microsoft 365', 'Patching', 'Incident and change management'] },
+  { group: 'Cloud platforms — practical exposure', items: ['AWS', 'Microsoft Azure', 'Oracle Cloud Infrastructure', 'Google Cloud'] },
   { group: 'Automation and containers', items: ['Bash', 'Python', 'Ansible', 'Terraform', 'Docker', 'Git', 'Kubernetes (K3s)'] },
 ];
 
-// Add a verify link to each one when you have it: { ..., url: 'https://...' }
+// Add a verification URL only when the credential can be independently confirmed.
 export const certs: { name: string; by: string; url?: string }[] = [
   { name: 'Solutions Architect, Associate and Professional', by: 'AWS' },
   { name: 'DevOps Engineer, Professional', by: 'AWS' },
