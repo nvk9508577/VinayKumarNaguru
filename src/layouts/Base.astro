@@ -28,7 +28,7 @@ const person = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#ffd60a" />
+    <meta name="theme-color" content="#101827" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -38,24 +38,13 @@ const person = {
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
-      // Runs before the page draws, so night mode never flashes yellow first.
+      // Use a consistent accent and restore the visitor's selected colour mode.
       (() => {
-        let saved; try { saved = localStorage.getItem('theme'); } catch {}
         const root = document.documentElement;
-        // Add or remove colours here. Keep them light, because the text on them is dark.
-        const hues = ['#ffd60a', '#7cc8ff', '#6fdcc0', '#c4b2ff', '#ff9f5a', '#ffabd0'];
-        let hue, last;
-        try { hue = sessionStorage.getItem('hue'); last = localStorage.getItem('hue'); } catch {}
-        const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
-        // A refresh or a new visit gets a new colour. Moving between pages keeps it.
-        if (reloaded || !hues.includes(hue)) {
-          const others = hues.filter((h) => h !== last);
-          hue = others[Math.floor(Math.random() * others.length)];
-          try { sessionStorage.setItem('hue', hue); localStorage.setItem('hue', hue); } catch {}
-        }
-        root.style.setProperty('--hue', hue);
-        document.querySelector('meta[name="theme-color"]').content = hue;
-        root.dataset.theme = saved || root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        let saved;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        root.style.setProperty('--hue', '#9bb8ff');
+        root.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       })();
     </script>
     {home && <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />}
